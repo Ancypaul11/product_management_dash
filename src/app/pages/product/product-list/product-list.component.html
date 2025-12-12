@@ -1,0 +1,104 @@
+<div class="container mt-4">
+
+  <h2 class="fw-bold">Product List</h2>
+
+  <!-- Search -->
+  <div class="d-flex mb-3">
+    <input
+      type="text"
+      class="form-control"
+      placeholder="Search by name or SKU..."
+      [(ngModel)]="searchText"
+    />
+  </div>
+
+  <div class="text-end">
+    <button class="btn btn-primary" routerLink="/product">Add Product</button>
+  </div>
+
+  <!-- Table -->
+  <table class="table table-bordered table-striped mt-3">
+    <thead class="table-dark">
+      <tr>
+        <th>Image</th>
+        <th>Name</th>
+        <th>SKU</th>
+        <th>Category</th>
+        <th>Sub Category</th>
+        <th>Quantity</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let p of searchProducts()">
+        <td>
+          <img [src]="p.productImage" width="60" height="60" class="rounded border" />
+        </td>
+
+        <td>{{ p.productName }}</td>
+        <td>{{ p.productSKU }}</td>
+        <td>{{ getCategoryName(p.category_id) }}</td>
+        <td>{{ getSubCategoryName(p.category_id, p.sub_category_id) }}</td>
+        <td>{{ p.quantity }}</td>
+        <td>{{ p.status }}</td>
+
+        <td>
+          <button class="btn btn-info btn-sm me-2" (click)="openView(p)">View</button>
+          <button class="btn btn-warning btn-sm" (click)="editProduct(p.id)">
+    Edit
+  </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- View Modal -->
+<div class="modal fade show" tabindex="-1" *ngIf="selectedProduct" style="display: block; background: rgba(0,0,0,0.5)">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">View Product</h5>
+        <button class="btn-close" (click)="closeModal()"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="row">
+          <div class="col-4">
+            <img [src]="selectedProduct.productImage" class="img-fluid border rounded" />
+          </div>
+
+          <div class="col-8">
+            <p><strong>Name:</strong> {{ selectedProduct.productName }}</p>
+            <p><strong>SKU:</strong> {{ selectedProduct.productSKU }}</p>
+
+            <p><strong>Category:</strong>
+              {{ getCategoryName(selectedProduct.category_id) }}
+            </p>
+
+            <p><strong>Sub Category:</strong>
+              {{ getSubCategoryName(selectedProduct.category_id, selectedProduct.sub_category_id) }}
+            </p>
+
+            <p><strong>Quantity:</strong> {{ selectedProduct.quantity }}</p>
+
+            <p><strong>Status:</strong> {{ selectedProduct.status }}</p>
+
+            <p><strong>Description:</strong> {{ selectedProduct.description }}</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModal()">Close</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+

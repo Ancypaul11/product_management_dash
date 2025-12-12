@@ -1,0 +1,131 @@
+<div class="container my-4">
+  <h2 class="mb-3">Product Form</h2>
+
+  <!-- No categories notice with navigation button -->
+  <div *ngIf="!categories || categories.length === 0" class="alert alert-warning d-flex justify-content-between align-items-center">
+    <div>No categories available. Please add categories first.</div>
+    <!-- replace route with your real add-category route -->
+    <a class="btn btn-primary btn-sm" routerLink="/category">Add Category</a>
+  </div>
+
+  <form [formGroup]="productForm" (ngSubmit)="submit()" *ngIf="categories && categories.length > 0">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Product Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="productName" />
+        <div class="text-danger small" *ngIf="productForm.get('productName')?.touched && productForm.get('productName')?.invalid">Product Name is required</div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Product SKU <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="productSKU" />
+        <div class="text-danger small" *ngIf="productForm.get('productSKU')?.touched && productForm.get('productSKU')?.hasError('required')">SKU required</div>
+        <div class="text-danger small" *ngIf="productForm.get('productSKU')?.touched && productForm.get('productSKU')?.hasError('pattern')">SKU must match A-Z0-9_-</div>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Category <span class="text-danger">*</span></label>
+        <select class="form-select" formControlName="category">
+          <option value="">-- Select Category --</option>
+          <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Subcategory <span class="text-danger">*</span></label>
+        <select class="form-select" formControlName="subcategory">
+          <option value="">-- Select Subcategory --</option>
+          <option *ngFor="let sub of filteredSubcategories" [value]="sub.id">{{ sub.name }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Category Type <span class="text-danger">*</span></label>
+        <select class="form-select" formControlName="categoryType">
+          <option value="">-- Select Type --</option>
+          <option *ngFor="let t of filteredTypes" [value]="t.id">{{ t.name }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Product Image <span class="text-danger">*</span></label>
+        <input type="file" class="form-control" (change)="onFileChange($event)" accept="image/*" />
+        <div *ngIf="uploadedImageName" class="small text-muted mt-1">Selected: {{ uploadedImageName }}</div>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Status <span class="text-danger">*</span></label>
+        <select class="form-select" formControlName="status">
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Quantity <span class="text-danger">*</span></label>
+        <input type="number" class="form-control" formControlName="quantity" />
+      </div>
+
+      <div class="col-md-12">
+        <label class="form-label">Product Description <span class="text-danger">*</span></label>
+        <textarea rows="3" class="form-control" formControlName="description"></textarea>
+      </div>
+
+      <div class="col-md-8">
+        <label class="form-label">Manufacturer <span class="text-danger">*</span></label>
+        <div class="input-group">
+          <select class="form-select" formControlName="manufacturer">
+            <option value="">-- Select Manufacturer --</option>
+            <option *ngFor="let m of manufacturers" [value]="m.name">{{ m.name }}</option>
+          </select>
+          <button type="button" class="btn btn-outline-primary" (click)="openManufacturerModal()">Add</button>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Minimum Order Qty <span class="text-danger">*</span></label>
+        <input type="number" class="form-control" formControlName="minOrderQuantity" />
+      </div>
+
+      <div class="col-12">
+        <button type="submit" class="btn btn-primary">Save Product</button>
+      </div>
+    </div>
+  </form>
+  
+<!-- Manufacturer modal -->
+<div class="modal fade" id="manufacturerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Add Manufacturer</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="manufacturerForm" (ngSubmit)="saveManufacturer()">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" formControlName="name" />
+            <div class="text-danger small" *ngIf="manufacturerForm.get('name')?.touched && manufacturerForm.get('name')?.invalid">Required</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Full Address</label>
+            <textarea class="form-control" formControlName="address"></textarea>
+            <div class="text-danger small" *ngIf="manufacturerForm.get('address')?.touched && manufacturerForm.get('address')?.invalid">Required</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Mobile</label>
+            <input class="form-control" formControlName="mobile" />
+            <div class="text-danger small" *ngIf="manufacturerForm.get('mobile')?.touched && manufacturerForm.get('mobile')?.invalid">Enter valid mobile (digits)</div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button class="btn btn-success" type="button" (click)="saveManufacturer()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>

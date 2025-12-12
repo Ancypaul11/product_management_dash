@@ -1,0 +1,150 @@
+<div class="container mt-4">
+
+  <h2 class="mb-4 fw-bold">Category Management</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+
+    <!-- MODE SELECTION -->
+    <div class="mb-3">
+      <label class="fw-semibold me-3">
+        <input type="radio" value="parent" formControlName="mode" class="form-check-input me-1">
+        Parent Category
+      </label>
+
+      <label class="fw-semibold me-3">
+        <input type="radio" value="child" formControlName="mode" class="form-check-input me-1">
+        Sub Category
+      </label>
+
+      <label class="fw-semibold">
+        <input type="radio" value="type" formControlName="mode" class="form-check-input me-1">
+        Category Type
+      </label>
+    </div>
+
+    <hr>
+
+    <!-- CATEGORY Dropdown -->
+    <div class="row mb-3" *ngIf="form.value.mode !== 'parent'">
+      <div class="col-md-4">
+        <label class="form-label fw-semibold">Select Category</label>
+        <select formControlName="category" class="form-select">
+          <option value="">Select Category</option>
+          <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- SUBCATEGORY Dropdown -->
+    <div class="row mb-3" *ngIf="form.value.mode === 'type'">
+      <div class="col-md-4">
+        <label class="form-label fw-semibold">Select Subcategory</label>
+        <select formControlName="subCategory" class="form-select">
+          <option value="">Select Subcategory</option>
+          <option *ngFor="let s of selectedParent?.sub_category" [value]="s.id">{{ s.name }}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- NAME -->
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <label class="form-label fw-semibold">Name</label>
+        <input type="text" class="form-control" placeholder="Enter name" formControlName="name">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary px-4">Save</button>
+
+  </form>
+
+  <hr class="my-4">
+
+  <h3 class="fw-semibold">Saved Category Structure</h3>
+  <table class="table table-bordered table-striped">
+  <thead class="table-dark">
+    <tr>
+      <th>Category</th>
+      <th>Subcategory</th>
+      <th>Category Type</th>
+      <th width="150">Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <!-- Loop over categories -->
+    <ng-container *ngFor="let cat of categories">
+      
+      <!-- CASE 1: category has NO subcategories -->
+      <tr *ngIf="!cat.sub_category || cat.sub_category.length === 0">
+        <td>{{ cat.name }}</td>
+        <td></td>
+        <td></td>
+        <td>
+          <button class="btn btn-warning btn-sm me-1" (click)="edit(cat)">Edit</button>
+          <button class="btn btn-danger btn-sm" (click)="deleteCategory(cat.id)">Delete</button>
+        </td>
+      </tr>
+
+      <!-- CASE 2: category has subcategories -->
+      <ng-container *ngFor="let sub of cat.sub_category">
+
+        <!-- CASE 2a: subcategory has NO types -->
+        <tr *ngIf="!sub.category_type || sub.category_type.length === 0">
+          <td>{{ cat.name }}</td>
+          <td>{{ sub.name }}</td>
+          <td></td>
+          <td>
+            <button class="btn btn-warning btn-sm me-1" (click)="edit(sub)">Edit</button>
+            <button class="btn btn-danger btn-sm" (click)="deleteSubCategory(cat.id, sub.id)">Delete</button>
+          </td>
+        </tr>
+
+        <!-- CASE 2b: subcategory has category types -->
+        <tr *ngFor="let type of sub.category_type">
+          <td>{{ cat.name }}</td>
+          <td>{{ sub.name }}</td>
+          <td>{{ type.name }}</td>
+          <td>
+            <button class="btn btn-warning btn-sm me-1" (click)="edit(type)">Edit</button>
+            <button class="btn btn-danger btn-sm" (click)="deleteCategoryType(cat.id, sub.id, type.id)">Delete</button>
+          </td>
+        </tr>
+
+      </ng-container>
+
+    </ng-container>
+  </tbody>
+</table>
+
+<!-- EDIT MODAL -->
+<div class="modal fade" tabindex="-1" id="editModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Edit</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <form [formGroup]="editForm">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" formControlName="name" class="form-control">
+          </div>
+        </form>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" (click)="saveEdit()">Save</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</div>
